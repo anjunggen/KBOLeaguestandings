@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KBO 팀 순위</title>
+    <style>
+      body {
+        font-family: "Malgun Gothic", sans-serif;
+        padding: 30px;
+        background-color: #f4f6f9;
+      }
+      .table-container {
+        max-width: 950px;
+        margin: 0 auto;
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      h2 {
+        text-align: center;
+        color: #1e293b;
+        margin-bottom: 20px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: center;
+      }
+      th,
+      td {
+        border: 1px solid #cbd5e1;
+        padding: 12px 8px;
+        font-size: 14px;
+      }
+      th {
+        background-color: #0f172a;
+        color: #ffffff;
+        font-weight: bold;
+      }
+      td {
+        background-color: #ffffff;
+        transition: background-color 0.2s;
+      }
+      tr:nth-child(even) td {
+        background-color: #f8fafc;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="table-container">
+      <h2>야구 팀 성적표</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>순위</th>
+            <th>팀명</th>
+            <th>경기수</th>
+            <th>승</th>
+            <th>패</th>
+            <th>무</th>
+            <th>승률</th>
+            <th>게임차</th>
+            <th>연속</th>
+          </tr>
+        </thead>
+        <tbody id="baseball-tbody">
+          <tr>
+            <td colspan="9" style="padding: 20px">
+              데이터를 불러오는 중입니다...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <script>
+      const jsonUrl =
+        "https://prof-jwchi.github.io/kopo-front2026/Json/baseball.json";
+      fetch(jsonUrl)
+        .then((response) => {
+          return response.json();
+        })
+        .then((data) => {
+          // 1. 데이터를 넣을 tbody 요소를 가져옵니다.
+          const tbody = document.getElementById("baseball-tbody");
+
+          // 2. HTML 문자열을 저장할 변수를 만듭니다.
+          let tableRows = "";
+
+          // 3. 반복문을 돌며 표의 각 줄(tr)과 칸(td)을 생성합니다.
+          for (let i = 0; i < 10; i++) {
+            const team = data.list[i];
+            const rankData = team.rank;
+
+            tableRows += `
+              <tr>
+                <td>${rankData.rank}</td>       <!-- 순위 -->
+                <td>${team.shortNameKo}</td>  <!-- 팀명 -->
+                <td>${rankData.game}</td>       <!-- 경기수 -->
+                <td>${rankData.win}</td>        <!-- 승 -->
+                <td>${rankData.loss}</td>       <!-- 패 -->
+                <td>${rankData.draw}</td>       <!-- 무 -->
+                <td>${rankData.wpct}</td>       <!-- 승률 -->
+                <td>${rankData.gb}</td>         <!-- 게임차 -->
+                <td>${rankData.streak}</td>     <!-- 연속 -->
+              </tr>
+            `;
+          }
+
+          // 4. 완성된 HTML 문자열을 tbody 안에 덮어씌웁니다.
+          tbody.innerHTML = tableRows;
+        })
+        .catch((error) => {
+          // 오류 처리
+          console.error("JSON 파일을 가져오는 데 실패했습니다.", error);
+          document.getElementById("baseball-tbody").innerHTML = `
+            <tr>
+              <td colspan="9" style="padding: 20px; color: red;">
+                데이터를 불러오는데 실패했습니다.
+              </td>
+            </tr>
+          `;
+        });
+    </script>
+  </body>
+</html>
